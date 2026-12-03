@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Mọi xử lý chạy trên trình duyệt. Dòng bảo mật dưới đây là bằng chứng: chỉ chạy code và tải dữ liệu
+     từ chính trang này, không gửi file đi đâu, không form, không khung nhúng. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PDF Tool - TLG Legal Team</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/icons.js"></script>
+<script defer src="js/tools.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar"></button>
+  <a class="topbar-title" href="#/">PDF Tool</a>
+</header>
+
+<div class="watermark" aria-hidden="true"></div>
+<div class="backdrop" hidden></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Danh sách công cụ">
+  <a class="brand" href="#/">
+    <span class="brand-name">PDF Tool</span>
+    <span class="brand-team">TLG Legal Team</span>
+  </a>
+  <nav class="nav"></nav>
+  <p class="sidebar-note">File được xử lý ngay trên máy bạn, không tải lên đâu cả.</p>
+</aside>
+
+<main class="main" id="main" tabindex="-1">
+  <noscript><p class="noscript">Trang này cần bật JavaScript để chạy.</p></noscript>
+</main>
+
+</body>
+</html>
