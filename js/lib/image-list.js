@@ -49,6 +49,7 @@
         ImageTools.load(file).then(function (pic) {
           if (dead || items.indexOf(it) === -1) { ImageTools.release(pic); return; }
           it.pic = pic;
+          if (opts.onLoaded) opts.onLoaded(it);
           drawThumb(it);
           refresh();
         }).catch(function () {
@@ -65,7 +66,12 @@
       items.splice(i, 1);
       it.el.remove();
       ImageTools.release(it.pic);
+      releaseExtra(it);
       refresh();
+    }
+    function releaseExtra(it) {
+      if (it.scanSrc) it.scanSrc.width = it.scanSrc.height = 0;
+      if (it.rc) it.rc.width = it.rc.height = 0;
     }
 
     function btn(cls, icon, label, fn) {
@@ -84,7 +90,10 @@
       thumb.type = 'button';
       thumb.setAttribute('aria-label', 'Xem lớn ảnh ' + it.name);
       thumb.innerHTML = '<span class="pg-loading"></span>';
-      thumb.addEventListener('click', function () { if (it.pic) Viewer.open(it); });
+      thumb.addEventListener('click', function () {
+        if (!it.pic) return;
+        if (opts.onOpen) opts.onOpen(it); else Viewer.open(it);
+      });
 
       const del = btn('pg-del', 'trash', 'Bỏ ảnh này', function () { it.deleted = true; refresh(); restore.focus(); });
       const restore = Util.el('button', 'pg-restore');
@@ -100,6 +109,7 @@
       if (reorder) tools.appendChild(btn('pg-zoom im-btn', 'left', 'Chuyển lên trước', function () { move(it, -1); }));
       if (rotate) tools.appendChild(btn('pg-zoom im-btn', 'rotate', 'Xoay 90°', function () {
         it.rotation = (it.rotation + 90) % 360;
+        if (opts.onRotate) opts.onRotate(it);
         drawThumb(it);
         refresh();
       }));
@@ -114,7 +124,8 @@
     }
 
     function drawThumb(it) {
-      const c = ImageTools.render(it.pic, { rotation: it.rotation, maxSide: 320 });
+      // opts.thumb(it) cho phép công cụ vẽ ảnh nhỏ riêng (ví dụ ảnh scan đã làm phẳng)
+      const c = opts.thumb ? opts.thumb(it) : ImageTools.render(it.pic, { rotation: it.rotation, maxSide: 320 });
       it.thumb.innerHTML = '';
       it.thumb.appendChild(c);
       const s = ImageTools.size(it.pic, it.rotation);
@@ -195,6 +206,8 @@
       count: function () { return items.length; },
       loading: function () { return items.some(function (i) { return !i.pic; }); },
       kept: function () { return items.filter(function (i) { return i.pic && !i.deleted; }); },
+      redraw: function (it) { if (it.pic) drawThumb(it); },
+      setLoaded: function (fn) { opts.onLoaded = fn; },
       swap: function (a, b) {
         const i = items.indexOf(a);
         const j = items.indexOf(b);
@@ -210,7 +223,7 @@
       },
       destroy: function () {
         dead = true;
-        items.forEach(function (it) { ImageTools.release(it.pic); });
+        items.forEach(function (it) { ImageTools.release(it.pic); releaseExtra(it); });
         items = [];
       }
     };

@@ -434,7 +434,7 @@
       Util.download(blob, name);
       if (ui) ui.bar.setStatus('Xong. Đã tải về ' + name + ' (' + Util.formatBytes(blob.size) + ').', 'ok');
     }).catch(function (e) {
-      if (ui) ui.bar.setStatus('Không ghép được. ' + (e.message || ''), 'error');
+      if (ui) ui.bar.setStatus('Không ghép được. ' + Util.errorText(e), 'error');
     }).then(function () { if (ui) { ui.busy = false; update(); } });
   }
 

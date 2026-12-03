@@ -4,11 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Mọi xử lý chạy trên trình duyệt. Dòng bảo mật dưới đây là bằng chứng: chỉ chạy code và tải dữ liệu
-     từ chính trang này, không gửi file đi đâu, không form, không khung nhúng. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+     từ chính trang này, không gửi file đi đâu, không form, không khung nhúng.
+     'wasm-unsafe-eval' chỉ để chạy bộ nhận dạng chữ (Tesseract, WebAssembly) lưu sẵn trong vendor/. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval';style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PDF Tool - TLG Legal Team</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8E4A5C">
+<meta name="apple-mobile-web-app-title" content="PDF Tool">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/icons.js"></script>
@@ -18,11 +23,17 @@
 <script defer src="js/lib/page-grid.js"></script>
 <script defer src="js/lib/image.js"></script>
 <script defer src="js/lib/image-list.js"></script>
+<script defer src="js/lib/scan.js"></script>
+<script defer src="js/lib/scan-edit.js"></script>
+<script defer src="js/lib/ocr.js"></script>
 <script defer src="js/tools/gop-pdf.js"></script>
 <script defer src="js/tools/tach-pdf.js"></script>
 <script defer src="js/tools/anh-pdf.js"></script>
 <script defer src="js/tools/ghep-anh.js"></script>
 <script defer src="js/tools/doi-kich-thuoc.js"></script>
+<script defer src="js/tools/anh-chup-pdf.js"></script>
+<script defer src="js/tools/xu-ly-pdf.js"></script>
+<script defer src="js/help.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -41,6 +52,7 @@
     <span class="brand-team">TLG Legal Team</span>
   </a>
   <nav class="nav"></nav>
+  <button class="install-btn" type="button" hidden>Cài app lên máy</button>
   <p class="sidebar-note">File được xử lý ngay trên máy bạn, không tải lên đâu cả.</p>
 </aside>
 

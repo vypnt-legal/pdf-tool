@@ -196,7 +196,7 @@
       const after = out.reduce(function (a, o) { return a + o.after; }, 0);
       ui.bar.setStatus('Xong: ' + Util.formatBytes(before) + ' → ' + Util.formatBytes(after) + '. Tải từng ảnh hoặc tải tất cả bên dưới.', 'ok');
     }).catch(function (e) {
-      if (ui) ui.bar.setStatus('Không thu nhỏ được. ' + (e.message || ''), 'error');
+      if (ui) ui.bar.setStatus('Không thu nhỏ được. ' + Util.errorText(e), 'error');
     }).then(function () { if (ui) { ui.busy = false; update(); } });
   }
 

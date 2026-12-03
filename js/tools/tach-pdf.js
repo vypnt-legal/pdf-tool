@@ -352,7 +352,7 @@
       ui.status.classList.add('is-ok');
     }).catch(function (err) {
       if (!ui) return;
-      ui.status.textContent = 'Không tách được. ' + (err.message || '');
+      ui.status.textContent = 'Không tách được. ' + Util.errorText(err);
       ui.status.classList.add('is-error');
     }).then(function () {
       if (!ui) return;

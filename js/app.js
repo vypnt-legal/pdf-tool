@@ -31,6 +31,8 @@
       });
       html += '</div>';
     });
+    html += '<div class="nav-group"><a class="nav-item" href="#/huong-dan" data-id="huong-dan">' +
+      Icons.svg('file') + '<span>Hướng dẫn</span></a></div>';
     nav.innerHTML = html;
   }
 
@@ -40,9 +42,10 @@
       '<section class="hero">' +
         '<h1 class="page-title">Công cụ PDF</h1>' +
         '<hr class="rule">' +
-        '<p class="hero-sub">Gộp, tách, chuyển đổi, scan và so sánh tài liệu ngay trên trình duyệt.</p>' +
+        '<p class="hero-sub">Gộp, tách, chuyển đổi và scan tài liệu ngay trên trình duyệt.</p>' +
         '<p class="privacy">' + Icons.svg('shield', 18) +
-          '<span>File của bạn được xử lý ngay trên máy, <strong>không tải lên đâu cả</strong>.</span></p>' +
+          '<span>File của bạn được xử lý ngay trên máy, <strong>không tải lên đâu cả</strong>, ' +
+          'nên dùng được cho hồ sơ mật. Lần đầu dùng? Xem <a href="#/huong-dan">Hướng dẫn</a>.</span></p>' +
       '</section>';
 
     groups.forEach(function (g) {
@@ -115,11 +118,12 @@
     current = null;
 
     if (!id) renderHome();
+    else if (id === 'huong-dan') { window.HelpPage.render(main); document.title = 'Hướng dẫn · ' + APP_NAME; }
     else if (tool) renderTool(tool);
     else renderNotFound();
 
     nav.querySelectorAll('.nav-item').forEach(function (a) {
-      const on = a.dataset.id === (tool ? tool.id : (id ? null : ''));
+      const on = a.dataset.id === (tool ? tool.id : (id === 'huong-dan' ? id : (id ? null : '')));
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -157,6 +161,67 @@
   ['dragover', 'drop'].forEach(function (t) {
     window.addEventListener(t, function (e) { e.preventDefault(); });
   });
+
+  /* ---------- Cài app, dùng không cần mạng, báo bản mới ---------- */
+  const installBtn = document.querySelector('.install-btn');
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvent = e;
+    installBtn.innerHTML = Icons.svg('download', 18) + '<span>Cài app lên máy</span>';
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!installEvent) return;
+    installEvent.prompt();
+    installEvent.userChoice.then(function () { installEvent = null; installBtn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { installBtn.hidden = true; });
+
+  function showUpdate(worker) {
+    if (document.querySelector('.update-bar')) return;
+    const bar = document.createElement('div');
+    bar.className = 'update-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>Đã có bản mới của app.</span>' +
+      '<button type="button" class="btn btn-primary btn-sm">Cập nhật</button>' +
+      '<button type="button" class="icon-btn" aria-label="Để sau">' + Icons.svg('close', 16) + '</button>';
+    const btns = bar.querySelectorAll('button');
+    btns[0].addEventListener('click', function () {
+      if (current && document.querySelector('.tool-body .pg-page, .tool-body .file-block') &&
+          !window.confirm('Trang sẽ tải lại, các file đang mở cần thả lại. Cập nhật ngay?')) return;
+      updating = true;
+      worker.postMessage('skipWaiting');
+    });
+    btns[1].addEventListener('click', function () { bar.remove(); });
+    document.body.appendChild(bar);
+  }
+
+  let updating = false;
+  // Trên máy thử (localhost) chỉ bật khi thêm ?sw=1, để sửa code xong thấy ngay
+  const swOn = location.hostname !== 'localhost' || /[?&]sw=1/.test(location.search);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && swOn) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (updating) location.reload();
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          const w = reg.installing;
+          if (!w) return;
+          w.addEventListener('statechange', function () {
+            if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(w);
+          });
+        });
+        // Kiểm tra bản mới mỗi khi quay lại app và mỗi 30 phút
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) reg.update().catch(function () {});
+        });
+        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+      }).catch(function () { /* trình duyệt chặn: app vẫn chạy bình thường khi có mạng */ });
+    });
+  }
 
   buildNav();
   setMenuIcon(false);

@@ -179,7 +179,7 @@
       Util.download(new Blob([bytes], { type: 'application/pdf' }), name);
       a.bar.setStatus('Xong. Đã tải về ' + name + ' (' + Util.formatBytes(bytes.length) + ').', 'ok');
     }).catch(function (e) {
-      a.bar.setStatus('Không tạo được PDF. ' + (e.message || ''), 'error');
+      a.bar.setStatus('Không tạo được PDF. ' + Util.errorText(e), 'error');
     }).then(function () { a.busy = false; update(); });
   }
 
@@ -318,7 +318,7 @@
     }).then(function (msg) {
       if (ui) b.bar.setStatus(msg, 'ok');
     }).catch(function (e) {
-      if (ui) b.bar.setStatus('Không xuất được ảnh. ' + (e.message || ''), 'error');
+      if (ui) b.bar.setStatus('Không xuất được ảnh. ' + Util.errorText(e), 'error');
     }).then(function () { if (ui) { b.busy = false; update2(); } });
   }
 

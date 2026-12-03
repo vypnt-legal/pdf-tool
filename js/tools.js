@@ -12,11 +12,11 @@
       tools: [
         {
           id: 'xu-ly-pdf', icon: 'workspace', name: 'Xử lý PDF tổng hợp', phase: 7,
-          desc: 'Một màn hình: xem, xoay, xóa, đổi thứ tự trang rồi tải về.',
-          plan: ['Thả 1 file PDF, xem tất cả các trang dạng ảnh nhỏ',
-                 'Kéo thả để đổi thứ tự, xoay trang, chèn trang từ file khác',
-                 'Nút 🗑 trên từng trang để xóa, có nút "Khôi phục"',
-                 'Tải về file PDF đã chỉnh']
+          desc: 'Một màn hình: xóa, xoay, đổi thứ tự, chèn trang, đánh số trang, chữ chìm rồi tải về.',
+          plan: ['Thả 1 hoặc nhiều file PDF, xem tất cả các trang dạng ảnh nhỏ',
+                 'Kéo thả để đổi thứ tự, xoay, nhân đôi, chèn trang từ PDF khác, ảnh, trang trắng',
+                 'Nút thùng rác trên từng trang để xóa, có nút "Khôi phục", hoàn tác / làm lại',
+                 'Đánh số trang, chữ chìm (BẢN SAO, MẬT…) khi lưu']
         }
       ]
     },
@@ -79,32 +79,6 @@
           plan: ['Xoay, cắt, làm rõ chữ (đen trắng); xóa từng ảnh',
                  'Nhận dạng chữ tiếng Việt và tiếng Anh (OCR) để tìm kiếm được trong PDF',
                  'Tải về 1 file PDF']
-        }
-      ]
-    },
-    {
-      title: 'Đọc & kiểm tra',
-      tools: [
-        {
-          id: 'doc-pdf', icon: 'read', name: 'Đọc PDF', phase: 6,
-          desc: 'Mở PDF để đọc, tìm chữ, chép văn bản.',
-          plan: ['Xem từng trang, phóng to/thu nhỏ',
-                 'Tìm chữ trong toàn bộ file',
-                 'Chép văn bản ra']
-        },
-        {
-          id: 'so-sanh-pdf', icon: 'comparePdf', name: 'So sánh 2 PDF', phase: 6,
-          desc: 'Tìm chỗ khác nhau giữa hai bản PDF.',
-          plan: ['Thả 2 file PDF (bản cũ và bản mới)',
-                 'Chữ thêm vào / bị xóa được tô màu',
-                 'Chế độ so hình từng trang để thấy thay đổi bố cục']
-        },
-        {
-          id: 'so-sanh-van-ban', icon: 'compareText', name: 'So sánh 2 văn bản', phase: 6,
-          desc: 'Dán hai đoạn văn bản và xem khác biệt.',
-          plan: ['Dán 2 đoạn văn bản cạnh nhau',
-                 'Xem khác biệt theo từ hoặc theo dòng',
-                 'Tô màu phần thêm và phần xóa']
         }
       ]
     }

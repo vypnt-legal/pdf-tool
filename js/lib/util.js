@@ -205,9 +205,25 @@
 
     pdfErrorText: function (err) {
       const name = err && err.name;
+      if (Util.isMemoryError(err)) return Util.MEMORY_TEXT;
       if (name === 'PasswordException' || /encrypt|password/i.test(err && err.message)) return 'File có mật khẩu, chưa mở được.';
       if (name === 'InvalidPDFException') return 'File bị hỏng hoặc không phải PDF.';
       return (err && err.vi) ? err.message : 'Không mở được file này.';
+    },
+
+    /* Trình duyệt hết bộ nhớ (file quá lớn, nhất là trên điện thoại) */
+    MEMORY_TEXT: 'Máy không đủ bộ nhớ để xử lý file lớn như vậy. Hãy dùng máy tính, hoặc chia file thành nhiều phần nhỏ hơn.',
+    isMemoryError: function (err) {
+      return !!err && (err.name === 'RangeError' || /out of memory|allocation|array buffer|invalid array length/i.test(err.message || ''));
+    },
+
+    /* Câu báo lỗi tiếng Việt cho mọi lỗi: lỗi đã viết sẵn tiếng Việt thì giữ nguyên,
+       lỗi kỹ thuật (tiếng Anh) thì báo chung và kèm chi tiết để người phụ trách tra cứu */
+    errorText: function (err) {
+      if (Util.isMemoryError(err)) return Util.MEMORY_TEXT;
+      const msg = (err && err.message) || '';
+      if ((err && err.vi) || /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(msg)) return msg;
+      return 'Đã có lỗi khi xử lý. Hãy thử lại; nếu vẫn lỗi, chụp màn hình gửi người phụ trách.' + (msg ? ' (Chi tiết: ' + msg + ')' : '');
     },
 
     /* Mở PDF bằng pdf-lib để chép trang */

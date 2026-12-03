@@ -321,7 +321,7 @@
       ui.status.textContent = 'Xong. Đã tải về ' + name + ' (' + Util.formatBytes(bytes.length) + ').';
       ui.status.classList.add('is-ok');
     }).catch(function (err) {
-      ui.status.textContent = 'Không gộp được. ' + (err.message || '');
+      ui.status.textContent = 'Không gộp được. ' + Util.errorText(err);
       ui.status.classList.add('is-error');
     }).then(function () {
       ui.busy = false;
