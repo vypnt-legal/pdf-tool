@@ -82,6 +82,103 @@
       return /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
     },
 
+    isImage: function (file) {
+      return /^image\/(jpeg|png|webp)$/.test(file.type) || (!file.type && /\.(jpe?g|png|webp)$/i.test(file.name));
+    },
+
+    /* Hộp thông báo lỗi có nút ẩn, gắn vào container */
+    notice: function (container, msg, kind) {
+      const n = Util.el('div', 'notice notice-' + (kind || 'error'));
+      n.innerHTML = Icons.svg('alert', 18) + '<span>' + Util.esc(msg) + '</span>';
+      const x = Util.el('button', 'icon-btn');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Ẩn thông báo');
+      x.innerHTML = Icons.svg('close', 16);
+      x.addEventListener('click', function () { n.remove(); });
+      n.appendChild(x);
+      container.appendChild(n);
+      return n;
+    },
+
+    /* Nhóm nút chọn một (dạng viên thuốc).
+       Util.choice({ label, options: [{ value, text }], value, onChange }) → { el, get(), set(v), disable(bool) } */
+    choice: function (o) {
+      const el = Util.el('fieldset', 'choice');
+      const legend = Util.el('legend', 'field-label', o.label);
+      const row = Util.el('div', 'choice-row');
+      el.append(legend, row);
+      const name = 'c' + Math.random().toString(36).slice(2);
+      let value = o.value;
+      const inputs = o.options.map(function (opt) {
+        const lab = Util.el('label', 'choice-pill');
+        const r = document.createElement('input');
+        r.type = 'radio';
+        r.name = name;
+        r.value = opt.value;
+        r.checked = opt.value === value;
+        r.addEventListener('change', function () { value = opt.value; if (o.onChange) o.onChange(value); });
+        lab.append(r, Util.el('span', null, opt.text));
+        row.appendChild(lab);
+        return r;
+      });
+      return {
+        el: el,
+        get: function () { return value; },
+        set: function (v) { value = v; inputs.forEach(function (r) { r.checked = r.value === v; }); },
+        disable: function (off) { el.disabled = !!off; el.classList.toggle('is-disabled', !!off); }
+      };
+    },
+
+    /* Ô nhập tên file kết quả */
+    nameField: function (label, value) {
+      const lab = Util.el('label', 'field');
+      lab.appendChild(Util.el('span', 'field-label', label));
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = value;
+      input.spellcheck = false;
+      lab.appendChild(input);
+      lab.input = input;
+      return lab;
+    },
+
+    /* Thanh hành động cuối trang: tóm tắt + (ô tên) + nút + dòng trạng thái */
+    actionBar: function (o) {
+      const foot = Util.el('section', 'action-bar');
+      const summary = Util.el('div', 'action-summary-box');
+      const row = Util.el('div', 'action-row');
+      let name = null;
+      if (o.nameLabel) { name = Util.nameField(o.nameLabel, o.nameValue || ''); row.appendChild(name); }
+      const go = Util.el('button', 'btn btn-primary');
+      go.type = 'button';
+      go.innerHTML = Icons.svg(o.icon || 'download', 18) + '<span>' + Util.esc(o.button) + '</span>';
+      go.addEventListener('click', o.onGo);
+      row.appendChild(go);
+      const status = Util.el('p', 'action-status');
+      status.setAttribute('role', 'status');
+      foot.append(summary, row, status);
+      return {
+        el: foot, summary: summary, go: go, name: name && name.input,
+        setButton: function (t) { go.querySelector('span').textContent = t; },
+        setStatus: function (t, kind) { status.textContent = t || ''; status.className = 'action-status' + (kind ? ' is-' + kind : ''); }
+      };
+    },
+
+    /* Chạy lần lượt từng việc (tránh tốn bộ nhớ khi xử lý nhiều file) */
+    series: function (list, fn) {
+      let chain = Promise.resolve();
+      const out = [];
+      list.forEach(function (x, i) {
+        chain = chain.then(function () { return fn(x, i); }).then(function (r) { out.push(r); });
+      });
+      return chain.then(function () { return out; });
+    },
+
+    /* Số có 2 chữ số trở lên: 1 → "01" (đủ chỗ cho tổng số) */
+    pad: function (n, total) {
+      return String(n).padStart(Math.max(2, String(total).length), '0');
+    },
+
     /* ----- Thư viện, tải khi cần ----- */
     pdfjs: function () {
       return loadScript('vendor/pdfjs/pdf.min.js').then(function () {

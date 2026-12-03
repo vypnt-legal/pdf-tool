@@ -12,8 +12,8 @@ Web: https://vypnt-legal.github.io/pdf-tool/
 |---|---|---|
 | Một PDF, nhiều công cụ | Xử lý PDF tổng hợp | Giai đoạn 7 |
 | Trang | Gộp PDF · Tách PDF | Đã xong (Giai đoạn 2) |
-| Chuyển đổi | Ảnh ↔ PDF · Ghép ảnh | Giai đoạn 3 |
-| Dung lượng | Đổi kích thước ảnh | Giai đoạn 3 |
+| Chuyển đổi | Ảnh ↔ PDF · Ghép ảnh | Đã xong (Giai đoạn 3) |
+| Dung lượng | Đổi kích thước ảnh | Đã xong (Giai đoạn 3) |
 | Scan & OCR | Ảnh chụp → PDF | Giai đoạn 5 |
 | Đọc & kiểm tra | Đọc PDF · So sánh 2 PDF · So sánh 2 văn bản | Giai đoạn 6 |
 
